@@ -158,31 +158,58 @@ main {max-width:1100px;margin:auto;padding:30px 20px 60px}
 
 /* TMAP 지도 영역 */
 .map-panel {
-  margin-top: 18px;
-  padding: 19px;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  display:none;
+  margin-top:18px;
+  padding:19px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:15px;
+}
+
+.map-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
 }
 
 .map-panel h2 {
-  font-size: 18px;
-  margin: 0 0 12px;
+  font-size:18px;
+  margin:0;
+}
+
+.map-close {
+  border:1px solid var(--line);
+  background:white;
+  color:#475467;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+.map-close:hover {
+  background:#f3f6fb;
 }
 
 #map_div {
-  width: 100%;
-  height: 420px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #eef2f6;
+  width:100%;
+  height:420px;
+  border-radius:10px;
+  overflow:hidden;
+  background:#eef2f6;
+}
+
+#mapStatus {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
 }
 
 @media(max-width:650px) {
-  #map_div {
-    height: 350px;
-  }
+  #map_div {height:350px}
 }
+
 .search-row {display:flex;gap:9px}
 .search-row input {
   flex:1;
@@ -261,6 +288,9 @@ main {max-width:1100px;margin:auto;padding:30px 20px 60px}
   border-radius:8px;
   font-size:12px;
 }
+.actions a:hover,.actions button:hover {
+  background:#eef5fb;
+}
 .empty {
   text-align:center;
   padding:45px 15px;
@@ -318,8 +348,9 @@ footer {
 }
 </style>
 
+<!-- TMAP SDK: 발급받은 새 키로 교체하세요. -->
 <script src="https://apis.openapi.sk.com/tmap/jsv2?version=1&appKey=xcdHTdPMi34bQXWjveiPn4KB8OupRLIImusIFAd0"></script>
-  
+
 </head>
 
 <body>
@@ -418,12 +449,6 @@ footer {
       <button id="refreshBtn">새로고침</button>
     </div>
     <div id="status" role="status"></div>
-<div class="map-panel">
-  <h2>🗺️ 원주캠퍼스 주차장 지도</h2>
-  <div id="map_div"></div>
-  <p id="mapStatus">지도를 준비하고 있습니다.</p>
-</div>
-
   </section>
 
   <div class="section-title">
@@ -434,6 +459,19 @@ footer {
   </div>
 
   <section id="list"></section>
+
+  <!-- 선택한 주차장의 지도만 표시 -->
+  <section class="map-panel" id="mapPanel">
+    <div class="map-header">
+      <h2 id="mapTitle">주차장 위치</h2>
+      <button class="map-close" onclick="closeParkingMap()">
+        지도 닫기 ✕
+      </button>
+    </div>
+
+    <div id="map_div"></div>
+    <p id="mapStatus">지도를 준비하고 있습니다.</p>
+  </section>
 
   <section class="report-box">
     <h2>주차 정보 제보</h2>
@@ -476,9 +514,16 @@ const $ = id => document.getElementById(id);
 let parkingLots = [];
 let reports = [];
 
-
 let tmap = null;
+let selectedParkingMarker = null;
 
+/*
+  주차장별 좌표 데이터
+
+  주의:
+  아래 좌표는 임시 근사값입니다.
+  실제 주차장 위치와 일치하는지 확인한 뒤 수정해야 합니다.
+*/
 const parkingMarkerPositions = [
   {
     name: "주차장 1",
@@ -497,29 +542,16 @@ const parkingMarkerPositions = [
   }
 ];
 
-let parkingMarkers = [];
-
-function addParkingMarkers() {
-  if (!tmap) return;
-
-  // 기존 마커 제거
-  parkingMarkers.forEach(marker => marker.setMap(null));
-  parkingMarkers = [];
-
-  // 주차장별 마커 생성
-  parkingMarkerPositions.forEach(parking => {
-    const marker = new Tmapv2.Marker({
-      position: new Tmapv2.LatLng(parking.lat, parking.lon),
-      map: tmap,
-      title: parking.name
-    });
-
-    parkingMarkers.push(marker);
-  });
+/* 주차장 이름 비교용 */
+function normalizeParkingName(name) {
+  return String(name || "")
+    .replace(/\s+/g, "")
+    .replace(/번/g, "");
 }
 
+/* TMAP 지도 초기화 */
 function initTmap() {
-  if (tmap) return;
+  if (tmap) return true;
 
   try {
     if (
@@ -531,51 +563,137 @@ function initTmap() {
     }
 
     tmap = new Tmapv2.Map("map_div", {
-      center: new Tmapv2.LatLng(37.3052063, 127.9228986),
+      center: new Tmapv2.LatLng(
+        37.3052063,
+        127.9228986
+      ),
       width: "100%",
       height: "420px",
       zoom: 16
     });
 
-    addParkingMarkers();
-
-    $("mapStatus").textContent = "지도가 정상적으로 표시되었습니다.";
+    return true;
 
   } catch (error) {
     console.error("TMAP 오류:", error);
-    $("mapStatus").textContent = "지도 로딩 실패: " + error.message;
+    $("mapStatus").textContent =
+      "지도 로딩 실패: " + error.message;
+
+    return false;
   }
 }
-  
+
+/* 선택한 주차장 하나만 지도에 표시 */
+function showParkingLocation(lotName) {
+
+  const normalizedName = normalizeParkingName(lotName);
+
+  const parking = parkingMarkerPositions.find(item =>
+    normalizeParkingName(item.name) === normalizedName
+  );
+
+  if (!parking) {
+    alert("해당 주차장의 지도 좌표를 찾을 수 없습니다.");
+    return;
+  }
+
+  // 지도 영역 펼치기
+  $("mapPanel").style.display = "block";
+
+  $("mapTitle").textContent =
+    parking.name + " 위치";
+
+  // 지도가 아직 만들어지지 않았다면 초기화
+  if (!initTmap()) {
+    return;
+  }
+
+  // 기존 마커 제거
+  if (selectedParkingMarker) {
+    selectedParkingMarker.setMap(null);
+    selectedParkingMarker = null;
+  }
+
+  // 선택한 주차장 좌표
+  const position = new Tmapv2.LatLng(
+    parking.lat,
+    parking.lon
+  );
+
+  // 지도 중심을 선택한 위치로 이동
+  tmap.setCenter(position);
+  tmap.setZoom(17);
+
+  // 선택한 주차장 마커 하나만 생성
+  selectedParkingMarker = new Tmapv2.Marker({
+    position: position,
+    map: tmap,
+    title: parking.name
+  });
+
+  $("mapStatus").textContent =
+    parking.name + " 위치를 표시하고 있습니다.";
+
+  // 지도 영역으로 부드럽게 이동
+  setTimeout(() => {
+    $("mapPanel").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }, 100);
+}
+
+/* 지도 닫기 */
+function closeParkingMap() {
+  $("mapPanel").style.display = "none";
+
+  if (selectedParkingMarker) {
+    selectedParkingMarker.setMap(null);
+    selectedParkingMarker = null;
+  }
+}
+
+/* 홈 화면 */
 function goHome() {
   $("homePage").style.display = "block";
   $("searchPage").style.display = "none";
-  window.scrollTo(0,0);
+
+  closeParkingMap();
+
+  window.scrollTo(0, 0);
 }
 
+/* 주차장 검색 화면 */
 function goSearch() {
   $("homePage").style.display = "none";
   $("searchPage").style.display = "block";
+
   window.scrollTo(0, 0);
 
   if (!parkingLots.length) {
     loadParking();
   }
 
-  initTmap();
+  // 검색 화면 진입 시 지도는 자동으로 표시하지 않음
 }
 
+/* 상태 메시지 */
 function setStatus(text) {
   $("status").textContent = text || "";
 }
 
+/* HTML 특수문자 처리 */
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[c]);
 }
 
+/* 제보 데이터 불러오기 */
 function loadReports() {
   try {
     reports = JSON.parse(
@@ -586,10 +704,12 @@ function loadReports() {
   }
 }
 
+/* 가장 최근 제보 */
 function latestReport(id) {
   return reports.find(x => x.lotId === id);
 }
 
+/* 주차장 목록 출력 */
 function render() {
   const q = $("query").value.trim().toLowerCase();
 
@@ -599,53 +719,58 @@ function render() {
 
   $("count").textContent = `총 ${filtered.length}곳`;
 
-  if(!filtered.length) {
+  if (!filtered.length) {
     $("list").innerHTML =
       '<div class="empty">검색 결과가 없습니다.</div>';
-    return;
+  } else {
+
+    $("list").innerHTML = filtered.map(lot => {
+      const report = latestReport(lot.id);
+      const status = report ? report.status : "정보 미등록";
+
+      const statusClass = status === "여유" ? "low" :
+        status === "보통" ? "normal" :
+        status === "혼잡" ? "busy" : "";
+
+      return `
+        <article class="parking-card">
+          <div class="card-head">
+            <h3>${escapeHTML(lot.name)}</h3>
+            <span class="pill">캠퍼스 주차장</span>
+          </div>
+
+          <div class="card-info">
+            위치: ${escapeHTML(lot.location || "위치 정보 확인 중")}<br>
+            ${escapeHTML(lot.description || "")}<br>
+            전체 주차면: ${lot.totalSpaces ?? "정보 미등록"}<br>
+            이용 가능 공간: ${lot.availableSpaces ?? "정보 미등록"}
+          </div>
+
+          <span class="status ${statusClass}">
+            주차 혼잡도: ${escapeHTML(status)}
+          </span>
+
+          <div class="actions">
+            <button
+              type="button"
+              class="map-location-btn"
+              data-map-lot="${escapeHTML(lot.name)}">
+              지도에서 위치 확인
+            </button>
+
+            <button
+              type="button"
+              class="report-location-btn"
+              data-report-lot="${escapeHTML(lot.id)}">
+              주차 정보 제보
+            </button>
+          </div>
+        </article>
+      `;
+    }).join("");
   }
 
-  $("list").innerHTML = filtered.map(lot => {
-    const report = latestReport(lot.id);
-    const status = report ? report.status : "정보 미등록";
-
-    const statusClass = status === "여유" ? "low" :
-      status === "보통" ? "normal" :
-      status === "혼잡" ? "busy" : "";
-
-    const mapUrl =
-      "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent("강원대학교 원주캠퍼스 " + lot.name);
-
-    return `
-      <article class="parking-card">
-        <div class="card-head">
-          <h3>${escapeHTML(lot.name)}</h3>
-          <span class="pill">캠퍼스 주차장</span>
-        </div>
-
-        <div class="card-info">
-          위치: ${escapeHTML(lot.location || "위치 정보 확인 중")}<br>
-          ${escapeHTML(lot.description || "")}<br>
-          전체 주차면: ${lot.totalSpaces ?? "정보 미등록"}<br>
-          이용 가능 공간: ${lot.availableSpaces ?? "정보 미등록"}
-        </div>
-
-        <span class="status ${statusClass}">
-          주차 혼잡도: ${status}
-        </span>
-
-        <div class="actions">
-          <a href="${mapUrl}" target="_blank"
-             rel="noopener noreferrer">지도에서 위치 확인 ↗</a>
-          <button onclick="selectLot('${escapeHTML(lot.id)}')">
-            주차 정보 제보
-          </button>
-        </div>
-      </article>
-    `;
-  }).join("");
-
+  // 제보용 주차장 선택 목록
   $("reportLot").innerHTML =
     '<option value="">주차장 선택</option>' +
     parkingLots.map(lot =>
@@ -653,6 +778,7 @@ function render() {
     ).join("");
 }
 
+/* 주차장 정보 불러오기 */
 async function loadParking() {
   setStatus("주차장 정보를 불러오는 중...");
 
@@ -660,35 +786,41 @@ async function loadParking() {
     const response = await fetch("/api/parking");
     const data = await response.json();
 
-    if(!response.ok) {
+    if (!response.ok) {
       throw new Error(data.error || "조회 실패");
     }
 
     parkingLots = data.parkingLots || [];
+
     render();
+
     setStatus("주차장 정보를 불러왔습니다.");
 
-  } catch(error) {
+  } catch (error) {
     setStatus("불러오기 실패: " + error.message);
+
     $("list").innerHTML =
       '<div class="empty">주차장 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';
   }
 }
 
+/* 제보 화면으로 이동 */
 function selectLot(id) {
   $("reportLot").value = id;
+
   $("reportLot").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
+    behavior: "smooth",
+    block: "center"
   });
 }
 
+/* 주차 정보 제보 */
 function submitReport() {
   const lotId = $("reportLot").value;
   const status = $("reportStatus").value;
   const text = $("reportText").value.trim();
 
-  if(!lotId || !status) {
+  if (!lotId || !status) {
     $("reportMessage").textContent =
       "주차장과 혼잡도를 선택해 주세요.";
     return;
@@ -698,7 +830,7 @@ function submitReport() {
     lotId,
     status,
     text,
-    time:Date.now()
+    time: Date.now()
   };
 
   reports = [
@@ -722,18 +854,44 @@ function submitReport() {
 
   $("reportText").value = "";
   $("reportStatus").value = "";
+
   render();
 }
 
-$("searchBtn").addEventListener("click",render);
+/* 검색 버튼 */
+$("searchBtn").addEventListener("click", render);
 
-$("query").addEventListener("keydown",e => {
-  if(e.key === "Enter") render();
+/* Enter 키 검색 */
+$("query").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    render();
+  }
 });
 
-$("refreshBtn").addEventListener("click",loadParking);
-$("reportBtn").addEventListener("click",submitReport);
+/* 새로고침 */
+$("refreshBtn").addEventListener("click", loadParking);
 
+/* 제보 버튼 */
+$("reportBtn").addEventListener("click", submitReport);
+
+/* 주차장 카드 버튼 이벤트 */
+$("list").addEventListener("click", e => {
+
+  const mapButton = e.target.closest(".map-location-btn");
+
+  if (mapButton) {
+    showParkingLocation(mapButton.dataset.mapLot);
+    return;
+  }
+
+  const reportButton = e.target.closest(".report-location-btn");
+
+  if (reportButton) {
+    selectLot(reportButton.dataset.reportLot);
+  }
+});
+
+/* 최초 실행 */
 loadReports();
 goHome();
 </script>
