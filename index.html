@@ -536,9 +536,13 @@ function goHome() {
 function goSearch() {
   $("homePage").style.display = "none";
   $("searchPage").style.display = "block";
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
 
-  if(!parkingLots.length) loadParking();
+  if (!parkingLots.length) {
+    loadParking();
+  }
+
+  initTmap();
 }
 
 function setStatus(text) {
