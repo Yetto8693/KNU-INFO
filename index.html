@@ -502,9 +502,12 @@ async function initTmap() {
   console.log("TMAP SDK 로딩 완료");
   console.log("Tmapv2 전체 객체:", window.Tmapv2);
   console.log("Tmapv2 속성:", Object.keys(window.Tmapv2 || {}));
+  console.log("전역 Map:", typeof window.Map);
+  console.log("전역 Tmap:", typeof window.Tmap);
 
   resolve();
 };
+
       script.onerror = () => reject(
         new Error("TMAP SDK를 불러오지 못했습니다.")
       );
