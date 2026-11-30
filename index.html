@@ -506,13 +506,28 @@ async function initTmap() {
       document.head.appendChild(script);
     });
 
-    // 원주캠퍼스 중심으로 지도 생성
-    tmap = new Tmapv2.Map("map_div", {
-      center: new Tmapv2.LatLng(37.3052063, 127.9228986),
-      width: "100%",
-      height: "420px",
-      zoom: 16
-    });
+    
+// TMAP SDK 객체 확인
+console.log("Tmapv2:", window.Tmapv2);
+console.log("Map:", window.Tmapv2?.Map);
+console.log("LatLng:", window.Tmapv2?.LatLng);
+
+if (!window.Tmapv2 || typeof window.Tmapv2.Map !== "function") {
+  throw new Error("TMAP Map 객체를 찾을 수 없습니다.");
+}
+
+if (typeof window.Tmapv2.LatLng !== "function") {
+  throw new Error("TMAP LatLng 객체를 찾을 수 없습니다.");
+}
+
+// 원주캠퍼스 중심으로 지도 생성
+tmap = new Tmapv2.Map("map_div", {
+  center: new Tmapv2.LatLng(37.3052063, 127.9228986),
+  width: "100%",
+  height: "420px",
+  zoom: 16
+});
+
 
     $("mapStatus").textContent = "지도가 정상적으로 표시되었습니다.";
 
