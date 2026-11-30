@@ -479,6 +479,45 @@ let reports = [];
 
 let tmap = null;
 
+const parkingMarkerPositions = [
+  {
+    name: "주차장 1",
+    lat: 37.30495,
+    lon: 127.92225
+  },
+  {
+    name: "주차장 2",
+    lat: 37.30575,
+    lon: 127.92300
+  },
+  {
+    name: "주차장 3",
+    lat: 37.30535,
+    lon: 127.92285
+  }
+];
+
+let parkingMarkers = [];
+
+function addParkingMarkers() {
+  if (!tmap) return;
+
+  // 기존 마커 제거
+  parkingMarkers.forEach(marker => marker.setMap(null));
+  parkingMarkers = [];
+
+  // 주차장별 마커 생성
+  parkingMarkerPositions.forEach(parking => {
+    const marker = new Tmapv2.Marker({
+      position: new Tmapv2.LatLng(parking.lat, parking.lon),
+      map: tmap,
+      title: parking.name
+    });
+
+    parkingMarkers.push(marker);
+  });
+}
+
 function initTmap() {
   if (tmap) return;
 
@@ -497,6 +536,8 @@ function initTmap() {
       height: "420px",
       zoom: 16
     });
+
+    addParkingMarkers();
 
     $("mapStatus").textContent = "지도가 정상적으로 표시되었습니다.";
 
