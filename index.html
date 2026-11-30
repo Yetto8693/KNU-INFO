@@ -155,6 +155,34 @@ main {max-width:1100px;margin:auto;padding:30px 20px 60px}
   border:1px solid var(--line);
   border-radius:15px;
 }
+
+/* TMAP 지도 영역 */
+.map-panel {
+  margin-top: 18px;
+  padding: 19px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.map-panel h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+#map_div {
+  width: 100%;
+  height: 420px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef2f6;
+}
+
+@media(max-width:650px) {
+  #map_div {
+    height: 350px;
+  }
+}
 .search-row {display:flex;gap:9px}
 .search-row input {
   flex:1;
@@ -387,6 +415,12 @@ footer {
       <button id="refreshBtn">새로고침</button>
     </div>
     <div id="status" role="status"></div>
+<div class="map-panel">
+  <h2>🗺️ 원주캠퍼스 주차장 지도</h2>
+  <div id="map_div"></div>
+  <p id="mapStatus">지도를 준비하고 있습니다.</p>
+</div>
+
   </section>
 
   <div class="section-title">
