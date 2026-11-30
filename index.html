@@ -7,7 +7,6 @@
 <title>KNU INFO | 원주캠퍼스 주차 안내</title>
 
 <style>
-<script src="https://apis.openapi.sk.com/tmap/jsv2?version=1&appKey=xcdHTdPMi34bQXWjveiPn4KB8OupRLIImusIFAd0"></script>
 :root {
   --navy:#102a43;
   --blue:#1769aa;
@@ -318,6 +317,9 @@ footer {
   .report-grid textarea {grid-column:auto}
 }
 </style>
+
+<script src="https://apis.openapi.sk.com/tmap/jsv2?version=1&appKey=xcdHTdPMi34bQXWjveiPn4KB8OupRLIImusIFAd0"></script>
+  
 </head>
 
 <body>
@@ -476,79 +478,31 @@ let reports = [];
 
 
 let tmap = null;
-let tmapLoading = false;
 
-async function initTmap() {
-  if (tmap || tmapLoading) return;
-
-  tmapLoading = true;
+function initTmap() {
+  if (tmap) return;
 
   try {
-    // 서버에서 TMAP 앱 키 가져오기
-    const response = await fetch("/api/tmap-key");
-    const data = await response.json();
-
-    if (!response.ok || !data.appKey) {
-      throw new Error(data.error || "TMAP 키를 가져오지 못했습니다.");
+    if (
+      !window.Tmapv2 ||
+      typeof window.Tmapv2.Map !== "function" ||
+      typeof window.Tmapv2.LatLng !== "function"
+    ) {
+      throw new Error("TMAP SDK를 정상적으로 불러오지 못했습니다.");
     }
 
-    // TMAP 지도 SDK 불러오기
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-
-      script.src =
-        `https://apis.openapi.sk.com/tmap/jsv2?version=1&appKey=${encodeURIComponent(data.appKey)}`;
-
-      script.onload = () => {
-  console.log("TMAP SDK 로딩 완료");
-  console.log("Tmapv2 전체 객체:", window.Tmapv2);
-  console.log("Tmapv2 속성:", Object.keys(window.Tmapv2 || {}));
-  console.log("전역 Map:", typeof window.Map);
-  console.log("전역 Tmap:", typeof window.Tmap);
-
-  resolve();
-};
-
-      script.onerror = () => reject(
-        new Error("TMAP SDK를 불러오지 못했습니다.")
-      );
-
-      document.head.appendChild(script);
+    tmap = new Tmapv2.Map("map_div", {
+      center: new Tmapv2.LatLng(37.3052063, 127.9228986),
+      width: "100%",
+      height: "420px",
+      zoom: 16
     });
-
-    
-// TMAP SDK 객체 확인
-console.log("Tmapv2:", window.Tmapv2);
-console.log("Map:", window.Tmapv2?.Map);
-console.log("LatLng:", window.Tmapv2?.LatLng);
-
-if (!window.Tmapv2 || typeof window.Tmapv2.Map !== "function") {
-  throw new Error("TMAP Map 객체를 찾을 수 없습니다.");
-}
-
-if (typeof window.Tmapv2.LatLng !== "function") {
-  throw new Error("TMAP LatLng 객체를 찾을 수 없습니다.");
-}
-
-// 원주캠퍼스 중심으로 지도 생성
-tmap = new Tmapv2.Map("map_div", {
-  center: new Tmapv2.LatLng(37.3052063, 127.9228986),
-  width: "100%",
-  height: "420px",
-  zoom: 16
-});
-
 
     $("mapStatus").textContent = "지도가 정상적으로 표시되었습니다.";
 
   } catch (error) {
     console.error("TMAP 오류:", error);
-
-    $("mapStatus").textContent =
-      "지도 로딩 실패: " + error.message;
-
-  } finally {
-    tmapLoading = false;
+    $("mapStatus").textContent = "지도 로딩 실패: " + error.message;
   }
 }
   
