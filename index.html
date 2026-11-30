@@ -1,121 +1,491 @@
+
 <!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KNU INFO | 강원대학교 공지 통합</title>
+<title>KNU INFO | 캠퍼스 주차 안내</title>
+
 <style>
-:root{--navy:#102a43;--blue:#1769aa;--pale:#eef5fb;--line:#e5eaf0;--muted:#667085}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans KR",sans-serif;color:#182230;background:#f6f8fb}
-header{background:linear-gradient(120deg,#102a43,#1769aa);color:white;padding:28px max(20px,calc((100% - 1040px)/2))}
-.brand{font-size:13px;letter-spacing:2px;opacity:.85;font-weight:700}
-h1{margin:9px 0 5px;font-size:30px}
-header p{margin:0;color:#dceaf6;font-size:14px}
-main{max-width:1040px;margin:28px auto;padding:0 18px 60px}
-.toolbar{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 16px #14283b08}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-button,.tab{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 14px;cursor:pointer;font-size:14px;color:#344054}
-.tab.active{background:var(--navy);border-color:var(--navy);color:white}
-.searchrow{display:flex;gap:9px}
-input{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:12px;font-size:14px}
-.primary{background:var(--blue);color:white;border-color:var(--blue);font-weight:700}
-.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:12px;margin:18px 2px 10px}
-#list{display:grid;gap:10px}
-.notice{background:white;border:1px solid var(--line);border-radius:13px;padding:17px 18px}
-.topline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
-.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--pale);color:#175b91;font-weight:700}
-.date,.campus{color:var(--muted);font-size:12px}
-.notice h3{margin:0 0 12px;font-size:16px;line-height:1.55}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions a{display:inline-block;text-decoration:none;color:var(--blue);border:1px solid #cfe0ef;border-radius:8px;padding:7px 10px;font-size:12px}
-.summary{white-space:pre-wrap;background:#f7faff;border-left:3px solid var(--blue);padding:12px;margin-top:12px;border-radius:5px;font-size:13px;line-height:1.65}
-.empty{text-align:center;padding:48px 16px;background:white;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted)}
-#status{color:var(--muted);font-size:12px;margin-top:10px;min-height:18px}
-footer{color:#98a2b3;text-align:center;font-size:11px;margin-top:28px;line-height:1.7}
-button:disabled{opacity:.55;cursor:wait}
-@media(max-width:560px){h1{font-size:25px}.searchrow{flex-direction:column}.searchrow button{width:100%}.meta{align-items:flex-start;flex-direction:column}}
+:root {
+  --navy:#102a43;
+  --blue:#1769aa;
+  --pale:#eef5fb;
+  --line:#e5eaf0;
+  --muted:#667085;
+}
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+  color:#182230;
+  background:#f6f8fb;
+}
+
+header {
+  background:linear-gradient(120deg,#102a43,#1769aa);
+  color:white;
+  padding:28px max(20px,calc((100% - 1040px)/2));
+}
+
+.brand {
+  font-size:13px;
+  letter-spacing:2px;
+  opacity:.85;
+  font-weight:700;
+}
+
+h1 { margin:9px 0 5px; font-size:30px; }
+header p { margin:0; color:#dceaf6; font-size:14px; }
+
+main {
+  max-width:1040px;
+  margin:28px auto;
+  padding:0 18px 60px;
+}
+
+.toolbar,.parking-card,.report-box {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 4px 16px #14283b08;
+}
+
+.searchrow {
+  display:flex;
+  gap:9px;
+}
+
+input,select,textarea {
+  width:100%;
+  min-width:0;
+  border:1px solid #d0d5dd;
+  border-radius:9px;
+  padding:12px;
+  font-size:14px;
+  font-family:inherit;
+}
+
+button {
+  border:1px solid var(--line);
+  background:white;
+  border-radius:9px;
+  padding:10px 14px;
+  cursor:pointer;
+  font-size:14px;
+  color:#344054;
+}
+
+.primary {
+  background:var(--blue);
+  color:white;
+  border-color:var(--blue);
+  font-weight:700;
+}
+
+.meta {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--muted);
+  font-size:12px;
+  margin:18px 2px 10px;
+}
+
+#list { display:grid; gap:12px; }
+
+.parking-card {
+  padding:19px;
+}
+
+.card-top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.parking-card h2 {
+  font-size:19px;
+  margin:0;
+}
+
+.pill {
+  font-size:11px;
+  padding:5px 9px;
+  border-radius:20px;
+  background:var(--pale);
+  color:#175b91;
+  font-weight:700;
+}
+
+.info {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin:10px 0;
+}
+
+.status {
+  display:inline-block;
+  font-size:13px;
+  font-weight:700;
+  padding:7px 10px;
+  border-radius:8px;
+  background:#f2f4f7;
+  color:#667085;
+}
+
+.status.low { background:#ecfdf3;color:#027a48; }
+.status.normal { background:#fffaeb;color:#b54708; }
+.status.busy { background:#fef3f2;color:#b42318; }
+
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+
+.actions a {
+  display:inline-block;
+  text-decoration:none;
+  color:var(--blue);
+  border:1px solid #cfe0ef;
+  border-radius:8px;
+  padding:8px 11px;
+  font-size:12px;
+}
+
+.report-box { margin-top:22px; }
+
+.report-box h2 { font-size:19px; margin:0 0 8px; }
+
+.report-box p {
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:14px;
+}
+
+.form-grid textarea { grid-column:1/-1; resize:vertical; }
+
+.report-box button { margin-top:12px; }
+
+.empty {
+  text-align:center;
+  padding:40px 16px;
+  background:white;
+  border:1px dashed #cbd5e1;
+  border-radius:12px;
+  color:var(--muted);
+}
+
+#status {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:10px;
+  min-height:18px;
+}
+
+footer {
+  color:#98a2b3;
+  text-align:center;
+  font-size:11px;
+  margin-top:28px;
+  line-height:1.7;
+}
+
+@media(max-width:560px) {
+  h1 { font-size:25px; }
+  .searchrow { flex-direction:column; }
+  .searchrow button { width:100%; }
+  .meta { flex-direction:column; }
+  .form-grid { grid-template-columns:1fr; }
+  .form-grid textarea { grid-column:auto; }
+}
 </style>
 </head>
+
 <body>
-<header><div class="brand">KANGWON NATIONAL UNIVERSITY</div><h1>KNU INFO</h1><p>학사공지와 장학공지를 한곳에서 확인하세요.</p></header>
+
+<header>
+  <div class="brand">KANGWON NATIONAL UNIVERSITY</div>
+  <h1>KNU INFO</h1>
+  <p>강원대학교 원주캠퍼스 주차 공간 안내 서비스</p>
+</header>
+
 <main>
+
 <section class="toolbar">
-<div class="tabs">
-<button class="tab active" data-category="전체">전체</button>
-<button class="tab" data-category="학사공지">학사공지</button>
-<button class="tab" data-category="장학공지">장학공지</button>
-</div>
-<div class="searchrow">
-<input id="query" type="search" placeholder="공지 제목, 캠퍼스, 작성 부서 검색">
-<button class="primary" id="searchBtn">검색</button>
-<button id="refreshBtn">새로고침</button>
-</div>
-<div id="status" role="status"></div>
+  <h2 style="font-size:18px;margin:0 0 14px;">주차장 찾기</h2>
+
+  <div class="searchrow">
+    <input id="query" type="search"
+      placeholder="주차장 이름 검색">
+    <button class="primary" id="searchBtn">검색</button>
+    <button id="refreshBtn">새로고침</button>
+  </div>
+
+  <div id="status" role="status"></div>
 </section>
-<div class="meta"><span id="count">공지사항을 불러오는 중...</span><span id="updated"></span></div>
+
+<div class="meta">
+  <span id="count">주차장 정보를 불러오는 중...</span>
+  <span>강원대학교 원주캠퍼스</span>
+</div>
+
 <section id="list"></section>
-<footer>본 서비스는 강원대학교 공식 공지사항을 편리하게 확인하기 위한 비공식 웹앱입니다.<br>정확한 내용·첨부파일·신청 조건은 반드시 학교 공식 홈페이지 원문에서 확인하세요.</footer>
+
+<section class="report-box">
+  <h2>주차 정보 제보</h2>
+  <p>
+    현재 주차장 이용 상황을 공유해 주세요.
+    제보 정보는 다른 이용자에게 참고 자료로 표시됩니다.
+  </p>
+
+  <div class="form-grid">
+    <select id="reportLot">
+      <option value="">주차장 선택</option>
+    </select>
+
+    <select id="reportStatus">
+      <option value="">주차 혼잡도 선택</option>
+      <option value="여유">여유</option>
+      <option value="보통">보통</option>
+      <option value="혼잡">혼잡</option>
+    </select>
+
+    <textarea id="reportText" rows="3"
+      placeholder="추가 정보를 입력하세요. (선택 사항)"></textarea>
+  </div>
+
+  <button class="primary" id="reportBtn">주차 정보 제보하기</button>
+  <div id="reportMessage" style="font-size:12px;color:#667085;margin-top:10px;"></div>
+</section>
+
+<footer>
+  본 서비스는 강원대학교 원주캠퍼스의 주차 정보를 안내하기 위한 비공식 웹앱입니다.<br>
+  주차 가능 여부는 현장 상황과 다를 수 있으므로 실제 주차장 상태를 확인하세요.
+</footer>
+
 </main>
+
 <script>
-let currentCategory='전체';
-const $=id=>document.getElementById(id);
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  btn.classList.add('active'); currentCategory=btn.dataset.category; loadNotices();
-}));
-$('searchBtn').addEventListener('click',loadNotices);
-$('query').addEventListener('keydown',e=>{if(e.key==='Enter')loadNotices()});
-$('refreshBtn').addEventListener('click',refresh);
-function setStatus(text){$('status').textContent=text||''}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadNotices(){
-  setStatus('공지 목록을 불러오는 중...');
-  try{
-    const p=new URLSearchParams({category:currentCategory,q:$('query').value});
-    const r=await fetch('/api/notices?'+p.toString());
-    const data=await r.json(); if(!r.ok) throw new Error(data.error||'공지 조회 실패');
-    render(data);
-  }catch(e){setStatus('불러오기 실패: '+e.message);$('list').innerHTML='<div class="empty">공지사항을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>'}
+const $ = id => document.getElementById(id);
+
+// 실제 주차장 명칭과 위치를 확인한 후 수정할 부분
+const parkingLots = [
+  {
+    id:"parking-1",
+    name:"주차장 1",
+    location:"강원대학교 원주캠퍼스",
+    description:"주차장 위치 및 이용 정보",
+  },
+  {
+    id:"parking-2",
+    name:"주차장 2",
+    location:"강원대학교 원주캠퍼스",
+    description:"주차장 위치 및 이용 정보",
+  },
+  {
+    id:"parking-3",
+    name:"주차장 3",
+    location:"강원대학교 원주캠퍼스",
+    description:"주차장 위치 및 이용 정보",
+  }
+];
+
+let reports = [];
+
+function setStatus(message) {
+  $("status").textContent = message || "";
 }
-function render(data){
-  $('count').textContent='검색 결과 '+data.notices.length+'건';
-  $('updated').textContent=data.updatedAt?'조회 시각: '+data.updatedAt:'';
-  setStatus(data.message||'');
-  if(!data.notices.length){$('list').innerHTML='<div class="empty">표시할 공지가 없습니다.</div>';return}
-  $('list').innerHTML=data.notices.map(n=>`
-    <article class="notice">
-      <div class="topline"><span class="pill">${esc(n.category)}</span><span class="date">${esc(n.date||'날짜 확인 필요')}</span><span class="campus">${esc(n.campus||'')}</span></div>
-      <h3>${esc(n.title)}</h3>
-      <div class="actions">
-        <a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">학교 원문 보기 ↗</a>
-        <button data-summary="${esc(n.id)}">AI 핵심 요약</button>
-      </div>
-      <div class="summary" id="summary-${esc(n.id)}" hidden>${esc(n.summary||'')}</div>
-    </article>`).join('');
-  document.querySelectorAll('[data-summary]').forEach(btn=>btn.addEventListener('click',()=>summarize(btn.dataset.summary,btn)));
-  data.notices.forEach(n=>{if(n.summary){const el=$('summary-'+n.id);if(el)el.hidden=false}});
+
+function loadReports() {
+  try {
+    reports = JSON.parse(
+      localStorage.getItem("knuParkingReports") || "[]"
+    );
+  } catch {
+    reports = [];
+  }
 }
-async function refresh(){
-  const btn=$('refreshBtn');btn.disabled=true;setStatus('학교 홈페이지에서 최신 공지를 수집하고 있습니다...');
-  try{
-    const r=await fetch('/api/notices?refresh=1');const data=await r.json();
-    if(!r.ok)throw new Error(data.error||'수집 실패');
-    setStatus(data.count+'건 수집 완료');await loadNotices();
-  }catch(e){setStatus('수집 실패: '+e.message)}
-  finally{btn.disabled=false}
+
+function getLatestReport(id) {
+  return reports.find(report => report.lotId === id);
 }
-async function summarize(id,btn){
-  const panel=$('summary-'+id);if(!panel.hidden&&panel.textContent.trim())return;
-  btn.disabled=true;btn.textContent='요약 중...';setStatus('Gemini가 공지 내용을 분석하고 있습니다...');
-  try{
-    const r=await fetch('/api/summarize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-    const data=await r.json();if(!r.ok)throw new Error(data.error||'요약 실패');
-    panel.textContent=data.summary;panel.hidden=false;setStatus('');
-  }catch(e){setStatus('요약 실패: '+e.message)}
-  finally{btn.disabled=false;btn.textContent='AI 핵심 요약'}
+
+function getStatusClass(status) {
+  if(status === "여유") return "low";
+  if(status === "보통") return "normal";
+  if(status === "혼잡") return "busy";
+  return "";
 }
-loadNotices();
+
+function render() {
+  const query = $("query").value.trim().toLowerCase();
+
+  const filtered = parkingLots.filter(lot =>
+    lot.name.toLowerCase().includes(query)
+  );
+
+  $("count").textContent = `주차장 ${filtered.length}곳`;
+
+  if(!filtered.length) {
+    $("list").innerHTML =
+      '<div class="empty">검색 결과가 없습니다.</div>';
+    return;
+  }
+
+  $("list").innerHTML = filtered.map(lot => {
+    const report = getLatestReport(lot.id);
+
+    const status = report
+      ? report.status
+      : "정보 미등록";
+
+    const statusClass = getStatusClass(status);
+
+    const reportInfo = report
+      ? `최근 제보: ${new Date(report.time).toLocaleString("ko-KR")}`
+      : "아직 등록된 주차 정보가 없습니다.";
+
+    const mapUrl =
+      "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent("강원대학교 원주캠퍼스 " + lot.name);
+
+    return `
+      <article class="parking-card">
+        <div class="card-top">
+          <h2>${lot.name}</h2>
+          <span class="pill">캠퍼스 주차장</span>
+        </div>
+
+        <div class="info">
+          위치: ${lot.location}<br>
+          ${lot.description}<br>
+          전체 주차면: 정보 미등록
+        </div>
+
+        <span class="status ${statusClass}">
+          주차 혼잡도: ${status}
+        </span>
+
+        <div class="info">${reportInfo}</div>
+
+        ${report && report.text
+          ? `<div class="info">제보 내용: ${escapeHTML(report.text)}</div>`
+          : ""}
+
+        <div class="actions">
+          <a href="${mapUrl}" target="_blank"
+             rel="noopener noreferrer">지도에서 위치 확인 ↗</a>
+          <button onclick="selectLot('${lot.id}')">
+            주차 정보 제보
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function selectLot(id) {
+  $("reportLot").value = id;
+  $("reportLot").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+function setupReportOptions() {
+  $("reportLot").innerHTML =
+    '<option value="">주차장 선택</option>' +
+    parkingLots.map(lot =>
+      `<option value="${lot.id}">${lot.name}</option>`
+    ).join("");
+}
+
+function submitReport() {
+  const lotId = $("reportLot").value;
+  const status = $("reportStatus").value;
+  const text = $("reportText").value.trim();
+
+  if(!lotId || !status) {
+    $("reportMessage").textContent =
+      "주차장과 혼잡도를 선택해 주세요.";
+    return;
+  }
+
+  const report = {
+    lotId,
+    status,
+    text,
+    time:Date.now()
+  };
+
+  reports = [
+    report,
+    ...reports.filter(item => item.lotId !== lotId)
+  ];
+
+  try {
+    localStorage.setItem(
+      "knuParkingReports",
+      JSON.stringify(reports)
+    );
+  } catch {
+    $("reportMessage").textContent =
+      "제보 정보를 저장하지 못했습니다.";
+    return;
+  }
+
+  $("reportMessage").textContent =
+    "제보가 이 기기에 저장되었습니다.";
+
+  $("reportText").value = "";
+  $("reportStatus").value = "";
+
+  render();
+}
+
+$("searchBtn").addEventListener("click", render);
+
+$("query").addEventListener("keydown", event => {
+  if(event.key === "Enter") render();
+});
+
+$("refreshBtn").addEventListener("click", () => {
+  loadReports();
+  render();
+  setStatus("주차 정보가 새로고침되었습니다.");
+});
+
+$("reportBtn").addEventListener("click", submitReport);
+
+loadReports();
+setupReportOptions();
+render();
 </script>
+
 </body>
 </html>
