@@ -498,7 +498,13 @@ async function initTmap() {
       script.src =
         `https://apis.openapi.sk.com/tmap/jsv2?version=1&appKey=${encodeURIComponent(data.appKey)}`;
 
-      script.onload = resolve;
+      script.onload = () => {
+  console.log("TMAP SDK 로딩 완료");
+  console.log("Tmapv2 전체 객체:", window.Tmapv2);
+  console.log("Tmapv2 속성:", Object.keys(window.Tmapv2 || {}));
+
+  resolve();
+};
       script.onerror = () => reject(
         new Error("TMAP SDK를 불러오지 못했습니다.")
       );
