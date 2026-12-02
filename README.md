@@ -2,30 +2,105 @@
 
 이 버전은 Google Apps Script가 아니라 Vercel Node.js Functions를 사용합니다.
 
-## GitHub에 반영할 파일
-기존 저장소의 `Code.gs`와 `appsscript.json`은 이 Vercel 버전에서 사용하지 않습니다.
-아래 파일을 저장소 루트에 업로드하고 기존 `index.html`을 교체하세요.
+# KNU INFO
+### 강원대학교 주차 안내 서비스
 
-- `index.html`
-- `api/notices.js`
-- `api/summarize.js`
-- `lib/scraper.js`
-- `package.json`
+KNU INFO는 강원대학교 이용자를 위한 주차 공간 안내 웹 애플리케이션입니다.
 
-## Gemini AI 요약 설정
-1. Vercel 프로젝트 → Settings → Environment Variables
-2. Key: `GEMINI_API_KEY`
-3. Value: 본인의 Gemini API 키
-4. Production (필요하면 Preview도) 선택 후 Save
-5. Redeploy
+캠퍼스 내 주차장 정보를 검색하고, 지도에서 위치를 확인하며, 사용자 제보를 통해 주차장 혼잡도를 공유할 수 있습니다.
 
-API 키를 HTML이나 GitHub 코드에 직접 적지 마세요.
+---
 
-## 확인
-- `https://프로젝트주소/api/notices` : 공지 JSON 확인
-- `https://프로젝트주소/` : 화면 확인
+## 주요 기능
 
-## 참고
-공지사항 수집은 강원대학교 학사공지(게시판 718), 장학공지(게시판 721)의 공개 목록 페이지를 읽습니다.
-학교 홈페이지의 HTML 구조나 접근 정책이 바뀌면 파서 수정이 필요할 수 있습니다.
-Vercel 서버리스 인스턴스의 메모리 캐시는 영구 저장소가 아니므로, 장기 보관이 필요하면 별도 DB를 연결해야 합니다.
+### 1. 홈 화면
+- 서비스 소개 및 주요 기능 안내
+- 주차장 검색 화면 이동
+- 서비스 이용 시 유의사항 안내
+
+### 2. 주차장 검색
+- 주차장 이름으로 검색
+- 등록된 주차장 목록 확인
+- 주차장 위치 및 설명 확인
+- 전체 주차면과 이용 가능 공간 정보 표시
+
+### 3. 지도 위치 확인
+- TMAP JavaScript SDK 연동
+- 주차장 카드에서 위치 확인 버튼 제공
+- 선택한 주차장 위치만 지도에 표시
+- 다른 주차장을 선택하면 기존 마커를 제거하고 새 위치 표시
+- 지도 영역을 펼치거나 닫을 수 있는 기능
+
+### 4. 주차 혼잡도 제보
+- 주차장 선택
+- 혼잡도 선택
+  - 🌿 여유
+  - 🟡 보통
+  - 🚦 혼잡
+- 추가 의견 작성
+- 제보 내용 브라우저에 저장
+
+### 5. 데이터 관리
+- `/api/parking` API를 통한 주차장 정보 조회
+- `localStorage`를 이용한 사용자 제보 저장
+- 새로고침을 통한 주차장 정보 재조회
+
+---
+
+## 🛠️ 기술 스택
+
+| 구분 | 기술 |
+|---|---|
+| Frontend | HTML5 |
+| Styling | CSS3 |
+| Programming | JavaScript |
+| Map API | TMAP JavaScript SDK |
+| Storage | Browser localStorage |
+| API | `/api/parking` |
+| Deployment | Vercel |
+| Version Control | GitHub |
+
+---
+
+## ⚙️ 실행 및 배포
+
+### 1. GitHub 저장소
+
+프로젝트 저장소:
+
+https://github.com/Yetto8693/KNU-INFO
+
+### 2. 로컬 실행
+
+1. GitHub 저장소를 다운로드하거나 Clone합니다.
+2. 프로젝트 파일을 확인합니다.
+3. 로컬 웹 서버를 통해 `index.html`을 실행합니다.
+4. `/api/parking` API가 정상적으로 응답하는지 확인합니다.
+
+### 3. Vercel 배포
+
+1. GitHub 저장소를 Vercel에 연결합니다.
+2. 프로젝트 환경을 설정합니다.
+3. 배포를 진행합니다.
+4. 배포된 웹사이트에서 주차장 검색 및 지도 기능을 테스트합니다.
+
+---
+
+## ⚠️ 현재 서비스의 제한사항
+
+- 주차장 위치 좌표는 임시 근사값이므로 실제 위치와 차이가 있을 수 있습니다.
+- 실시간 주차 가능 대수는 제공하지 않습니다.
+- 혼잡도는 사용자 제보를 기반으로 표시됩니다.
+- 제보 데이터는 현재 사용 중인 브라우저의 `localStorage`에 저장됩니다.
+- 따라서 다른 사용자와 제보 데이터가 자동으로 공유되지는 않습니다.
+- 브라우저 데이터 삭제 시 저장된 제보도 사라질 수 있습니다.
+
+
+## 📄 프로젝트 안내
+
+**KNU INFO**는 강원대학교 이용자의 주차 편의를 위해 제작한 비공식 웹 애플리케이션입니다.
+
+본 서비스는 강원대학교의 공식 서비스가 아니며, 실제 주차 가능 여부 및 현장 상황은 별도로 확인해야 합니다.
+
+© 2026 KNU INFO. All rights reserved.
+
